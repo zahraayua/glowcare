@@ -58,7 +58,7 @@ class _LoginPageState extends State<LoginPage> {
       // Akun lokal hasil register dan akun contoh tetap dapat digunakan.
       final localUser = UserStore.login(Cusername.text.trim(), Cpassword.text);
       if (localUser != null) {
-        _openDashboard(localUser, 'Login berhasil sebagai Pengguna');
+        _openDashboard(localUser, 'Selamat datang, ${localUser.fullName}!');
         return;
       }
 
