@@ -303,22 +303,7 @@ class _LoginPageState extends State<LoginPage> {
                   ),
                 ],
               ),
-              Container(
-                margin: const EdgeInsets.only(top: 4, bottom: 24),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 6,
-                ),
-                decoration: BoxDecoration(
-                  color: _mint,
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: const Text(
-                  'Akun contoh: mahasiswa / 123456\n'
-                  'API: emilys / emilyspass',
-                  style: TextStyle(color: _plum, fontSize: 12),
-                ),
-              ),
+              const SizedBox(height: 24),
             ],
           ),
         ),
