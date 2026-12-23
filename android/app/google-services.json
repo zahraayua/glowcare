@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "342346865954",
+    "project_id": "glow-care-925c2",
+    "storage_bucket": "glow-care-925c2.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:342346865954:android:3e2c9c7e596bdde6df197b",
+        "android_client_info": {
+          "package_name": "com.example.uts_zahra"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDb_SNl9hm7tbYK6LYAkM6lE5QwrC3rcG4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
