@@ -2,8 +2,34 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'pages/login_page.dart';
 
+import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'pages/login_page.dart';
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  try {
+    await Firebase.initializeApp(
+      // Konfigurasi ini hanya dipakai saat berjalan di web (Chrome).
+      // Di Android, Firebase membaca dari google-services.json.
+      options: kIsWeb
+          ? const FirebaseOptions(
+              apiKey: 'AIzaSyAhjTruMy4ntei0EYooRgD39ch3qQmWVRQ',
+              authDomain: 'glow-care-925c2.firebaseapp.com',
+              projectId: 'glow-care-925c2',
+              storageBucket: 'glow-care-925c2.firebasestorage.app',
+              messagingSenderId: '342346865954',
+              appId: '1:342346865954:web:f21f61c979d69a34df197b',
+            )
+          : null,
+    );
+  } catch (e) {
+    debugPrint('Firebase gagal diinisialisasi: $e');
+  }
+
   runApp(const MyFlutter());
 }
 
