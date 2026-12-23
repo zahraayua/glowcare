@@ -276,12 +276,12 @@ class _DashboardPageState extends State<DashboardPage> {
                           'Selamat Datang di GlowCare',
                           style: TextStyle(fontSize: 13),
                         ),
-                        Text(
+                                                Text(
                           'Halo, ${user.fullName}!',
-                          maxLines: 1,
+                          maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
-                            fontSize: 22,
+                            fontSize: 20,
                             fontWeight: FontWeight.bold,
                           ),
                         ),

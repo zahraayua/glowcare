@@ -56,7 +56,7 @@ class MyFlutter extends StatelessWidget {
         final content = child ?? const SizedBox.shrink();
         if (media.size.width <= 600) return content;
 
-        const frameWidth = 430.0;
+        const frameWidth = 520.0;
         final frameHeight = media.size.height > 120 ? media.size.height - 48 : media.size.height;
         return Container(
           alignment: Alignment.center,
