@@ -1,14 +1,9 @@
-import 'dart:convert';
-
+// ignore_for_file: non_constant_identifier_names
 import 'package:flutter/material.dart';
-import 'package:http/http.dart' as http;
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/user_model.dart';
 import 'register_page.dart';
 import 'dashboard_page.dart';
-
-const _loginApiUrl = 'https://dummyjson.com/auth/login';
 
 // Warna tema pastel kecantikan
 const _yellow = Color(0xFFFFE9A8);
@@ -16,7 +11,6 @@ const _rose = Color(0xFFF7B6CB);
 const _roseDeep = Color(0xFFE98BAB);
 const _plum = Color(0xFF5E3B4D);
 const _plumLight = Color(0xFF9A7486);
-const _mint = Color(0xFFCDEFE1);
 
 const _headerGradient = LinearGradient(
   begin: Alignment.topLeft,
@@ -43,7 +37,6 @@ class _LoginPageState extends State<LoginPage> {
   final TextEditingController Cpassword = TextEditingController();
 
   bool _obscure = true;
-  bool _isLoggingIn = false;
 
   @override
   void dispose() {
@@ -52,87 +45,26 @@ class _LoginPageState extends State<LoginPage> {
     super.dispose();
   }
 
-  Future<void> _login() async {
+  void _login() {
     // Validasi form: input tidak boleh kosong
-    if (_formKey.currentState!.validate()) {
-      // Akun lokal hasil register dan akun contoh tetap dapat digunakan.
-      final localUser = UserStore.login(Cusername.text.trim(), Cpassword.text);
-      if (localUser != null) {
-        _openDashboard(localUser, 'Selamat datang, ${localUser.fullName}!');
-        return;
-      }
+    if (!_formKey.currentState!.validate()) return;
 
-      setState(() => _isLoggingIn = true);
-      try {
-        final response = await http.post(
-          Uri.parse(_loginApiUrl),
-          headers: const {'Content-Type': 'application/json'},
-          body: jsonEncode({
-            'username': Cusername.text.trim(),
-            'password': Cpassword.text,
-          }),
-        );
-
-        if (!mounted) return;
-
-        if (response.statusCode != 200) {
-          _showLoginError('Login API gagal (status ${response.statusCode})');
-          return;
-        }
-
-        final decoded = jsonDecode(response.body);
-        if (decoded is! Map<String, dynamic>) {
-          _showLoginError('Format respons API tidak valid');
-          return;
-        }
-        final data = decoded;
-        final token = data['accessToken'] ?? data['token'];
-        if (token is! String || token.isEmpty) {
-          _showLoginError('Token tidak ditemukan pada respons API');
-          return;
-        }
-
-        final preferences = await SharedPreferences.getInstance();
-        // Penyimpanan token ini sementara; ganti dengan penyimpanan aman nanti.
-        await preferences.setString('auth_token', token);
-
-        final firstName = data['firstName'];
-        final lastName = data['lastName'];
-        final name = [
-          if (firstName is String) firstName,
-          if (lastName is String) lastName,
-        ].join(' ');
-        final apiUsername = data['username'];
-        final username = apiUsername is String
-            ? apiUsername
-            : Cusername.text.trim();
-        final user = UserModel(
-          fullName: name.isEmpty ? username : name,
-          email: data['email'] is String ? data['email'] as String : '',
-          username: username,
-          password: '',
-        );
-
-        if (!mounted) return;
-        _openDashboard(user, 'Login API berhasil');
-      } on Exception catch (error) {
-        if (mounted) {
-          _showLoginError('Tidak dapat login melalui API: $error');
-        }
-      } finally {
-        if (mounted) setState(() => _isLoggingIn = false);
-      }
+    final user = UserStore.login(Cusername.text.trim(), Cpassword.text);
+    if (user == null) {
+      _showLoginError('Username atau password salah');
+      return;
     }
+    _openDashboard(user);
   }
 
-  void _openDashboard(UserModel user, String message) {
+  void _openDashboard(UserModel user) {
     Navigator.push(
       context,
       MaterialPageRoute(builder: (_) => DashboardPage(user: user)),
     );
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(message),
+        content: Text('Selamat datang, ${user.fullName}!'),
         backgroundColor: const Color(0xFF81C784),
       ),
     );
@@ -271,14 +203,8 @@ class _LoginPageState extends State<LoginPage> {
                 width: 200,
                 height: 48,
                 child: ElevatedButton(
-                  onPressed: _isLoggingIn ? null : _login,
-                  child: _isLoggingIn
-                      ? const SizedBox(
-                          width: 22,
-                          height: 22,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : const Text('Login'),
+                  onPressed: _login,
+                  child: const Text('Login'),
                 ),
               ),
               const SizedBox(height: 8),
