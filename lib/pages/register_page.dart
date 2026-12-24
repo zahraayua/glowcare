@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import '../models/user_model.dart';
+
+import '../services/auth_service.dart';
 
 // Warna tema pastel kecantikan
 const _yellow = Color(0xFFFFE9A8);
@@ -16,7 +17,6 @@ const _softShadow = [
   BoxShadow(color: Color(0x1A5E3B4D), blurRadius: 14, offset: Offset(0, 6)),
 ];
 
-
 class RegisterPage extends StatefulWidget {
   const RegisterPage({super.key});
 
@@ -28,33 +28,32 @@ class _RegisterPageState extends State<RegisterPage> {
   final _formKey = GlobalKey<FormState>();
   final _nameC = TextEditingController();
   final _emailC = TextEditingController();
-  final _usernameC = TextEditingController();
   final _passC = TextEditingController();
   final _confirmC = TextEditingController();
   bool _obscure1 = true;
   bool _obscure2 = true;
+  bool _loading = false;
 
   @override
   void dispose() {
     _nameC.dispose();
     _emailC.dispose();
-    _usernameC.dispose();
     _passC.dispose();
     _confirmC.dispose();
     super.dispose();
   }
 
-  void _register() {
-    if (_formKey.currentState!.validate()) {
-      UserStore.users.add(
-        UserModel(
-          fullName: _nameC.text.trim(),
-          email: _emailC.text.trim(),
-          username: _usernameC.text.trim(),
-          password: _passC.text,
-        ),
-      );
+  Future<void> _register() async {
+    if (!_formKey.currentState!.validate()) return;
 
+    setState(() => _loading = true);
+    try {
+      await AuthService.register(
+        name: _nameC.text.trim(),
+        email: _emailC.text.trim(),
+        password: _passC.text,
+      );
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Registrasi berhasil! Silakan login.'),
@@ -62,6 +61,16 @@ class _RegisterPageState extends State<RegisterPage> {
         ),
       );
       Navigator.pop(context);
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(AuthService.errorMessage(e)),
+          backgroundColor: const Color(0xFFE57373),
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _loading = false);
     }
   }
 
@@ -134,29 +143,6 @@ class _RegisterPageState extends State<RegisterPage> {
                           if (!emailRegex.hasMatch(v.trim())) {
                             return 'Format email tidak valid';
                           }
-                          if (UserStore.isEmailTaken(v.trim())) {
-                            return 'Email sudah terdaftar';
-                          }
-                          return null;
-                        },
-                      ),
-                      const SizedBox(height: 16),
-                      TextFormField(
-                        controller: _usernameC,
-                        decoration: const InputDecoration(
-                          labelText: 'Username',
-                          prefixIcon: Icon(Icons.person_outline),
-                        ),
-                        validator: (v) {
-                          if (v == null || v.trim().isEmpty) {
-                            return 'Username tidak boleh kosong';
-                          }
-                          if (v.trim().length < 4) {
-                            return 'Username minimal 4 karakter';
-                          }
-                          if (UserStore.isUsernameTaken(v.trim())) {
-                            return 'Username sudah dipakai';
-                          }
                           return null;
                         },
                       ),
@@ -219,8 +205,16 @@ class _RegisterPageState extends State<RegisterPage> {
                         width: double.infinity,
                         height: 50,
                         child: ElevatedButton(
-                          onPressed: _register,
-                          child: const Text('Register'),
+                          onPressed: _loading ? null : _register,
+                          child: _loading
+                              ? const SizedBox(
+                                  width: 22,
+                                  height: 22,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                  ),
+                                )
+                              : const Text('Register'),
                         ),
                       ),
                       const SizedBox(height: 4),

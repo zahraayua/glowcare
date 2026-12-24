@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 
 import '../models/user_model.dart';
+import '../services/auth_service.dart';
 import 'register_page.dart';
 import 'dashboard_page.dart';
 
@@ -37,6 +38,7 @@ class _LoginPageState extends State<LoginPage> {
   final TextEditingController Cpassword = TextEditingController();
 
   bool _obscure = true;
+  bool _isLoggingIn = false;
 
   @override
   void dispose() {
@@ -45,16 +47,23 @@ class _LoginPageState extends State<LoginPage> {
     super.dispose();
   }
 
-  void _login() {
+  Future<void> _login() async {
     // Validasi form: input tidak boleh kosong
     if (!_formKey.currentState!.validate()) return;
 
-    final user = UserStore.login(Cusername.text.trim(), Cpassword.text);
-    if (user == null) {
-      _showLoginError('Username atau password salah');
-      return;
+    setState(() => _isLoggingIn = true);
+    try {
+      final user = await AuthService.login(
+        Cusername.text.trim(),
+        Cpassword.text,
+      );
+      if (!mounted) return;
+      _openDashboard(user);
+    } catch (e) {
+      if (mounted) _showLoginError(AuthService.errorMessage(e));
+    } finally {
+      if (mounted) setState(() => _isLoggingIn = false);
     }
-    _openDashboard(user);
   }
 
   void _openDashboard(UserModel user) {
@@ -155,25 +164,26 @@ class _LoginPageState extends State<LoginPage> {
                 ),
               ),
               const SizedBox(height: 40),
-              // Input username (sesuai contoh dosen)
+              // Input email
               Container(
                 padding: const EdgeInsets.only(right: 40, left: 40),
                 child: TextFormField(
                   controller: Cusername,
+                  keyboardType: TextInputType.emailAddress,
                   decoration: const InputDecoration(
                     border: OutlineInputBorder(),
-                    labelText: 'Username / Email',
-                    prefixIcon: Icon(Icons.person_outline),
+                    labelText: 'Email',
+                    prefixIcon: Icon(Icons.email_outlined),
                   ),
                   validator: (value) {
                     if (value == null || value.trim().isEmpty) {
-                      return 'Username/email tidak boleh kosong';
+                      return 'Email tidak boleh kosong';
                     }
                     return null;
                   },
                 ),
               ),
-              // Input password (sesuai contoh dosen, ditambah controller)
+              // Input password
               Container(
                 padding: const EdgeInsets.only(right: 40, left: 40),
                 margin: const EdgeInsets.only(bottom: 15, top: 10),
@@ -203,8 +213,14 @@ class _LoginPageState extends State<LoginPage> {
                 width: 200,
                 height: 48,
                 child: ElevatedButton(
-                  onPressed: _login,
-                  child: const Text('Login'),
+                  onPressed: _isLoggingIn ? null : _login,
+                  child: _isLoggingIn
+                      ? const SizedBox(
+                          width: 22,
+                          height: 22,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Text('Login'),
                 ),
               ),
               const SizedBox(height: 8),
