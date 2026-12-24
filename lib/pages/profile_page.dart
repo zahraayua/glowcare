@@ -97,7 +97,7 @@ class _ProfilePageState extends State<ProfilePage> {
                     ),
                   ),
                   Text(
-                    '@${user.username}',
+                    user.email,
                     style: const TextStyle(color: GlowColors.plumLight),
                   ),
                 ],
@@ -113,9 +113,6 @@ class _ProfilePageState extends State<ProfilePage> {
                       children: [
                         _infoTile(Icons.badge_outlined, 'Nama Lengkap',
                             user.fullName, GlowColors.mint),
-                        const Divider(height: 0),
-                        _infoTile(Icons.person_outline, 'Username',
-                            user.username, GlowColors.sky),
                         const Divider(height: 0),
                         _infoTile(Icons.email_outlined, 'Email',
                             user.email.isEmpty ? '-' : user.email,

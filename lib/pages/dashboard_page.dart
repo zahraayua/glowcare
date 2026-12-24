@@ -16,6 +16,7 @@ import 'recommendation_page.dart';
 import 'routine_page.dart';
 import 'skin_analysis_page.dart';
 import 'tips_page.dart';
+import '../services/auth_service.dart';
 
 class DashboardPage extends StatefulWidget {
   final UserModel user;
@@ -118,8 +119,10 @@ class _DashboardPageState extends State<DashboardPage> {
             child: const Text('Batal'),
           ),
           TextButton(
-            onPressed: () {
+            onPressed: () async {
               Navigator.pop(ctx);
+              await AuthService.logout();
+              if (!mounted) return;
               Navigator.pushAndRemoveUntil(
                 context,
                 MaterialPageRoute(builder: (_) => const LoginPage()),
@@ -286,7 +289,7 @@ class _DashboardPageState extends State<DashboardPage> {
                           ),
                         ),
                         Text(
-                          '@${user.username}',
+                          user.email,
                           style: const TextStyle(color: GlowColors.plumLight),
                         ),
                       ],
